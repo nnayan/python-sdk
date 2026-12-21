@@ -262,6 +262,7 @@ async def test_a_pre_2025_11_25_reconnect_replays_without_minting_a_priming_even
     assert len(store._events) == 6
 
 
+@requirement("hosting:resume:stream-scoped")
 async def test_replay_is_isolated_between_sessions_reusing_a_request_id() -> None:
     """The SDK scopes replay to the session even when clients reuse request IDs or submit another session's cursor."""
     async with mounted_app(_counting_server(), event_store=SequencedEventStore(), retry_interval=0) as (http, _):
