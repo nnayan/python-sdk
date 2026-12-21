@@ -686,8 +686,6 @@ class StreamableHTTPTransport:
                     )
                     return
                 attempt += 1
-            except PerRequestError:
-                raise
             except Exception as e:
                 logger.debug(f"Reconnection failed: {e}")
                 cause = self._network_cause(e) or cause
