@@ -121,9 +121,7 @@ async def sse_client(
                                     url_parsed.netloc != endpoint_parsed.netloc
                                     or url_parsed.scheme != endpoint_parsed.scheme
                                 ):
-                                    error_msg = (
-                                        f"Endpoint origin does not match connection origin: {endpoint_url}"
-                                    )
+                                    error_msg = f"Endpoint origin does not match connection origin: {endpoint_url}"
                                     logger.error(error_msg)
                                     raise ValueError(error_msg)
 
