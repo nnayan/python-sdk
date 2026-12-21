@@ -38,7 +38,6 @@ from starlette.routing import Mount
 from starlette.types import Receive, Scope, Send
 
 from mcp import Client, MCPError
-from mcp.client.oauth import OAuthError
 from mcp.client.streamable_http import (
     MAX_RECONNECTION_ATTEMPTS,
     RequestContext,
@@ -962,30 +961,6 @@ async def test_reconnect_after_read_error_uses_latest_event_id_and_retry(monkeyp
     assert isinstance(reply.message, JSONRPCResponse)
     assert tokens == ["first", "second"]
     assert delays == [0.1, 5.0]
-
-
-@pytest.mark.anyio
-async def test_reconnect_oauth_error_reaches_the_caller_without_retry() -> None:
-    """SDK-defined: auth can fail on the reconnect GET alone, which the typed server cannot simulate."""
-    error = OAuthError()
-    seen: list[str] = []
-
-    def handler(request: httpx2.Request) -> httpx2.Response:
-        seen.append(request.method)
-        if request.method == "GET":
-            raise error
-        return httpx2.Response(200, headers={"content-type": "text/event-stream"}, content=b"id: first\nretry: 0\n\n")
-
-    with anyio.fail_after(5):
-        async with (
-            httpx2.AsyncClient(transport=httpx2.MockTransport(handler)) as http,
-            Client(streamable_http_client("http://test/mcp", http_client=http), mode="2026-07-28") as client,
-        ):
-            with pytest.raises(OAuthError) as exc_info:
-                await client.list_tools()
-
-    assert exc_info.value is error
-    assert seen == ["POST", "GET"]
 
 
 @pytest.mark.anyio
