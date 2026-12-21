@@ -79,7 +79,7 @@ def check_discovered_url(url: str, configured_urls: Sequence[str]) -> None:
     """
     if parse_url(url).userinfo:
         raise OAuthError("Refusing an OAuth URL that contains credentials", reason="unsafe_url")
-        address_type = _address_type(url)
+    address_type = _address_type(url)
     if address_type == "unspecified":
         raise OAuthError(f"Refusing the unspecified address {origin(url)}", reason="unsafe_url")
     if origin(url) in map(origin, configured_urls):
